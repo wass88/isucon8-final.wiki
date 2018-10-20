@@ -3,7 +3,26 @@
 [Download MySQL APT Repository](http://dev.mysql.com/downloads/repo/apt/)
 5.7もちゃんとaptとかyumで入る、めでたい
 
-## mysqldumpslow
+## クエリキャッシュ
+
+```sql
+show variables like 'query_cache_%';
+set global query_cache_size = 1000000;
+```
+
+https://www.checksite.jp/mysql-query-cache-size/
+
+## innodb とか max_connections
+
+```conf
+[mysqld]
+max_connections = 1024
+innodb_buffer_pool_size = 1G
+innodb_flush_log_at_trx_commit = 0
+innodb_flush_method=O_DIRECT
+```
+
+## スロークエリ
 
 `/etc/my.cnf` に
 
@@ -17,7 +36,14 @@ log-queries-not-using-indexes
 
 すると吉。timeを0にすると全部のクエリ解析できます。
 
-そして
+### 解析
+ #### percona toolkit
+ [percona toolkit](https://www.percona.com/software/database-tools/percona-toolkit) を入れると良い
+ ```sh
+$ pt-query-digest [slow-query-file]
+```
+
+#### mysqldumpslow
 
 ```shell
 $ mysqldumpslow -s t mysql-slow.log > slow-parsed.log
@@ -80,7 +106,7 @@ Note:
  - 複合（複数列）インデックスを作成する際は選択性の高いカラムから順にインデックスを作っていく。また、作成した後は可能ならちゃんとそれが効用を発揮しているかexplainあたりで確認しよう（後述）
  - 必要な行がすべてインデックスに含まれていれば、テーブル本体をスキャンすること無くインデックススキャンのみで済ませることができ、高速になる（カバリングインデックス）。使えないか検討してみる。
 
-##MySQL
+## MySQL
 MySQLは複数のmy.cnfから設定を読み込んている場合があるのでまず確認。
 
 ```
