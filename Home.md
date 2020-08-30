@@ -1,1 +1,1 @@
-[やるべきことリスト](./やるべきことリスト)
+Contents moved to https://github.com/innocent-team/wiki/wiki
